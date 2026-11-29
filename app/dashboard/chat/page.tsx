@@ -34,7 +34,6 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
       })
     : [];
   const key = await publicKeyFor(userId);
-  const platform = Boolean(process.env.LLM_API_KEY || process.env.OPENAI_API_KEY);
 
   return (
     <div className="chat-page">
@@ -51,7 +50,7 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
         <ChatPanel
           key={active || "none"}
           activeId={active || memberships[0].agentId}
-          hasKey={chatHasUsableKey(Boolean(key), platform)}
+          hasKey={chatHasUsableKey(Boolean(key))}
           agents={memberships.map((row) => ({
             id: row.agentId,
             name: row.agent.name,

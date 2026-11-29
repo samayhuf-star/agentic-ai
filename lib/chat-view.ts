@@ -15,8 +15,8 @@ export function groupChatAgents<T extends ChatListItem>(agents: T[], query: stri
   };
 }
 
-export function chatHasUsableKey(personal: boolean, platformConfigured: boolean) {
-  return personal || platformConfigured;
+export function chatHasUsableKey(personal: boolean) {
+  return personal;
 }
 
 export function composerState({ text, busy, hasKey }: { text: string; busy: boolean; hasKey: boolean }) {

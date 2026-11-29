@@ -1,7 +1,7 @@
 import type { Agent, User } from "@prisma/client";
 import { goalLabel } from "@/data/agents";
 import { savedKeySecret } from "@/lib/ai/keys";
-import { defaultModel, type AiProvider } from "@/lib/ai/models";
+import { type AiProvider } from "@/lib/ai/models";
 import { plainProviderError } from "@/lib/ai/provider";
 import { businessPromptLine } from "@/lib/business-profile";
 
@@ -15,15 +15,8 @@ type ResolvedKey = { provider: AiProvider; apiKey: string; model: string; base?:
 
 async function resolveKey(userId: string): Promise<ResolvedKey | null> {
   const own = await savedKeySecret(userId);
-  if (own) return { provider: own.provider, apiKey: own.apiKey, model: own.model };
-  const platform = process.env.LLM_API_KEY || process.env.OPENAI_API_KEY;
-  if (!platform) return null;
-  return {
-    provider: "openai",
-    apiKey: platform,
-    model: process.env.LLM_MODEL || defaultModel("openai"),
-    base: process.env.LLM_BASE_URL || "https://api.openai.com/v1",
-  };
+  if (!own) return null;
+  return { provider: own.provider, apiKey: own.apiKey, model: own.model };
 }
 
 export function buildSystemPrompt(

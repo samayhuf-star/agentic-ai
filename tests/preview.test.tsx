@@ -106,12 +106,11 @@ test("chat list groups pinned and needs-you first, and a missing key does not ad
   const history = [{ role: "agent", body: "Earlier note" }];
   assert.deepEqual(messagesAfterSend(history, "Hello", false), history);
   assert.equal(messagesAfterSend(history, "Hello", true).some((message) => message.body === "Hello" && message.role === "user"), true);
-  assert.equal(chatHasUsableKey(false, false), false);
-  assert.equal(chatHasUsableKey(false, true), true);
-  assert.equal(chatHasUsableKey(true, false), true);
+  assert.equal(chatHasUsableKey(false), false);
+  assert.equal(chatHasUsableKey(true), true);
 });
 
-test("chat answers with a platform key and stores nothing when no key exists", async () => {
+test("a customer with no key makes zero provider calls", async () => {
   const email = `chat-${Date.now()}@shop.test`;
   const user = await prisma.user.create({
     data: { email, compAccess: true, onboardedAt: new Date(), businessName: "Northwind Holidays" },
@@ -124,8 +123,14 @@ test("chat answers with a platform key and stores nothing when no key exists", a
   const previousPlatform = process.env.LLM_API_KEY;
   const previousOpenAi = process.env.OPENAI_API_KEY;
   const originalFetch = globalThis.fetch;
-  delete process.env.LLM_API_KEY;
-  delete process.env.OPENAI_API_KEY;
+  process.env.LLM_API_KEY = "sk-test-platform";
+  process.env.OPENAI_API_KEY = "sk-test-openai";
+  let providerCalls = 0;
+  globalThis.fetch = async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (/openai\.com|anthropic\.com|x\.ai|chat\/completions|\/v1\/messages/.test(url)) providerCalls += 1;
+    return new Response("{}", { status: 500 });
+  };
 
   function send(text: string) {
     return chat(
@@ -143,22 +148,8 @@ test("chat answers with a platform key and stores nothing when no key exists", a
     const noneBody = (await none.json()) as { needsKey?: boolean; reply?: string };
     assert.equal(noneBody.needsKey, true);
     assert.equal(noneBody.reply, undefined);
+    assert.equal(providerCalls, 0);
     assert.equal(await prisma.message.count({ where: { userId: user.id } }), 0);
-
-    process.env.LLM_API_KEY = "sk-test-platform";
-    globalThis.fetch = async (input: RequestInfo | URL) => {
-      assert.match(String(input), /chat\/completions/);
-      return new Response(JSON.stringify({ choices: [{ message: { content: "Platform reply." } }] }), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      });
-    };
-    const withPlatform = await send("Hello");
-    assert.equal(withPlatform.status, 200);
-    const body = (await withPlatform.json()) as { reply?: string };
-    assert.equal(body.reply, "Platform reply.");
-    const stored = await prisma.message.findMany({ where: { userId: user.id }, orderBy: { createdAt: "asc" } });
-    assert.deepEqual(stored.map((message) => message.body), ["Hello", "Platform reply."]);
   } finally {
     globalThis.fetch = originalFetch;
     if (previousPlatform === undefined) delete process.env.LLM_API_KEY;

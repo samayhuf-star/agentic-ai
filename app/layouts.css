@@ -609,7 +609,7 @@
   .layout-c:has(.chat-page) .c-detail {
     grid-column: 1 / -1;
     min-width: 0;
-    max-height: 220px;
+    max-height: none;
     border-left: 0;
     border-top: 1px solid rgba(196, 181, 253, 0.18);
   }
@@ -628,32 +628,109 @@
   }
 }
 
-/* QA fix 2026-11-25: on phones the chat thread was squeezed into a 220px strip
-   under a tall agent-picker card. Give the thread the rest of the screen. */
 @media (max-width: 800px) {
-  .layout-c:has(.chat-page),
-  .layout-c.is-collapsed:has(.chat-page) {
-    grid-template-rows: auto minmax(0, 1fr);
+  .preview-shell.layout-c:has(.chat-page) {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
   }
 
-  .layout-c:has(.chat-page) .c-detail {
+  .preview-shell.layout-c:has(.chat-page) .c-rail {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    padding: 8px;
+    gap: 4px;
+  }
+
+  .preview-shell.layout-c:has(.chat-page) .c-rail nav {
+    flex-direction: row;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .preview-shell.layout-c:has(.chat-page) .c-rail a,
+  .preview-shell.layout-c:has(.chat-page) .c-collapse {
+    flex: 0 0 auto;
+  }
+
+  .preview-shell.layout-c:has(.chat-page) .c-main,
+  .preview-shell.layout-c:has(.chat-page) .c-detail {
+    width: 100%;
+    max-width: 100%;
     max-height: none;
     min-height: 0;
+    overflow: visible;
+    flex: none;
   }
 
   .preview-shell .br-main:has(.chat-page) {
-    max-height: 55dvh;
-    overflow: auto;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .preview-shell .chat-page {
+    height: auto;
+    overflow: visible;
   }
 
   .preview-shell .chat-page .preview-chat {
-    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    flex: none;
+    align-content: flex-start;
   }
 
   .preview-shell .chat-page .chat-picker {
-    flex: 0 0 auto;
-    min-height: 44px;
-    align-items: center;
+    display: none;
+  }
+
+  .preview-shell .br-main .chat.preview-chat > .chat-list {
+    display: flex;
+    flex: none;
+    max-height: 42vh;
+    overflow: auto;
+  }
+
+  .preview-shell .c-detail .thread {
+    overflow: visible;
+    height: auto;
+  }
+
+  .preview-shell .c-detail .thread-log {
+    overflow: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 42vh;
+  }
+
+  .preview-shell .c-detail .connect-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .preview-shell .c-detail .connect-card .btn {
+    width: 100%;
+    min-height: 48px;
     justify-content: center;
+  }
+
+  .preview-shell .c-pause {
+    position: static;
+    margin-top: 16px;
+  }
+
+  .preview-shell.layout-c:has(.chat-page) .c-detail {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
 }
