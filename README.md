@@ -62,7 +62,7 @@ Razorpay webhook (event `payment.captured`):
 | Payment | Test checkout page. No money moves. | Cashfree order, or Razorpay / PayU if you switch them on in Admin |
 | Text / WhatsApp | Printed in the terminal | MSG91 or Gupshup |
 | Email and one-time code | Shown on screen and in the terminal | Resend |
-| Talk to an agent | Built-in demo replies | Your language model, if `LLM_API_KEY` is set |
+| Talk to an agent | Asks the customer to connect their own key | The customer's saved key |
 | Home page videos and GIFs | Animated stand-ins | Drop files in `public/videos` and `public/assets` |
 
 Buy buttons open `/checkout` on this site. The buyer enters their name, email, and Indian mobile number. That is what Cashfree receives, and it is what we store on the order. After payment, Cashfree returns to `/payment/success`. We confirm the order, open the account, build the 55-agent team, and email a sign-in code. The same page accepts the code. `/sup-admin` can fulfil a paid order again and resend the code.
@@ -118,7 +118,7 @@ The web service stays running. Add a second Railway service from this same repo 
 5. The web service also needs `CRON_SECRET`, `RESEND_API_KEY`, `RESEND_FROM`, and `OWNER_ALERT_EMAILS`.
 
 The job sends at most one note per person each run. Paying stops the checkout notes. Unsubscribe stops the rest. Sign-in codes still send.
-| `LLM_API_KEY` | Optional. Any chat API that speaks the OpenAI format. |
+| `LLM_API_KEY` | Not used for customer chat. Customers connect their own key. |
 | `LLM_BASE_URL` | Optional. Default `https://api.openai.com/v1`. |
 | `LLM_MODEL` | Optional. Default `gpt-4o-mini`. |
 | `MOCK_WEBHOOK_SECRET` | Only for test payments. Ignored once a real gateway secret is set. |
