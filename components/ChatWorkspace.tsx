@@ -114,11 +114,11 @@ export function ChatWorkspace({
     const log = logRef.current;
     if (!log) return;
     log.scrollTop = log.scrollHeight;
-    const last = log.lastElementChild;
-    if (!last) return;
-    const rect = last.getBoundingClientRect();
+    const form = log.parentElement?.querySelector("form");
+    if (!form) return;
+    const rect = form.getBoundingClientRect();
     const inView = rect.top >= 0 && rect.bottom <= window.innerHeight;
-    if (!inView) last.scrollIntoView({ block: "nearest" });
+    if (!inView) form.scrollIntoView({ block: "nearest" });
   }, [messages, listOpen]);
 
   function choose(id: string) {
